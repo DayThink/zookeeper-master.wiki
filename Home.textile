@@ -1,0 +1,29 @@
+《将zookeeper的源码导入到idea》
+
+官网zookeeper的源码不是maven工程，无法直接导入到idea开发工具中，需要ant工具(ivy.xml是ant打包的一种类型)进行转换，之后在导入idea，本文档描述了转换过程(将zookeeper的源码导入到idea)，转变过程如下：
+1.首先安装ant并配置到环境变量中；
+2.在zookeeper-master的解压根目录下执行ant eclipse,将其转换为eclipse工程；
+3.用idea导入eclipse工程。
+
+以上三步需要注意的几个坑有：
+1.在上述第二步中执行ant eclipse时会失败，此时以下两点需要改动：
+上述命令会下载ant-eclipse-1.0.bin.tar.bz2文件，老是下载不成功，无法继续下去，修改源码中build.xml(约1729行附近)中的配置，将地址：
+get src="http://downloads.sourceforge.net/project/ant-eclipse/ant-eclipse/1.0/ant-eclipse-1.0.bin.tar.bz2"
+更换成如下地址
+get src="http://ufpr.dl.sourceforge.net/project/ant-eclipse/ant-eclipse/1.0/ant-eclipse-1.0.bin.tar.bz2"
+还发现缺少依赖包 commons-collections，在ivy.xml文件中加入如下配置：
+<dependency org="commons-collections" name="commons-collections" rev="3.0"/>
+上述两个问题解决后，再重新执行ant eclipse命令。
+2.修改build.xml中jdk的编译版本，默认是1.7，应该1.7也可以，如果不可以则修改为1.8(本条不是必须)：
+    <property name="javac.target" value="1.8" />
+    <property name="javac.source" value="1.8" />
+3.建议新增阿里的仓库依赖包下载地址，可参考网友的总结http://blog.csdn.net/fei33423/article/details/53391935
+以上三条修改完成后，再次执行ant eclipse即可。
+
+4.导入idea的eclipse工程，找到主类main函数org.apache.zookeeper.server.quorum包下的QuorumPeerMain，需要设置配置文件，配置过程可参考网友的总结http://m.blog.csdn.net/lvdeqing/article/details/74869891。
+
+5.查看端口是否启动，默认端口是2181，Windows平台下查看netstat -ano | findstr "2181"
+
+
+
+
